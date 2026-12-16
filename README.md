@@ -21,12 +21,19 @@ This library is intended to be used with DNPM-Datenmodell 2.1 as used in DNPM:DI
 | DNPM Datenmodell 2.1 | <= 1.3.1      | Rust           | [mv64e-mtb-dto-rs](https://github.com/dnpm-dip/mv64e-mtb-dto-rs)               | 0.3.0                |
 | DNPM Datenmodell 2.1 | <= 1.3.1      | Go             | [mv64e-mtb-dto-go](https://github.com/dnpm-dip/mv64e-mtb-dto-go)               | 0.3.0                |
 | DNPM Datenmodell 2.1 | 1.3.2 - 1.3.4 | Java, Rust     | [mv64e-mtb-model](https://github.com/pcvolkmer/mv64e-mtb-model) (this library) | ~~0.5.0~~ (outdated) |
-| DNPM Datenmodell 2.1 | 1.3.5 - 1.4.1 | Java, Rust, Go | [mv64e-mtb-model](https://github.com/pcvolkmer/mv64e-mtb-model) (this library) | 0.6.4                |
+| DNPM Datenmodell 2.1 | 1.3.5 - 1.4.1 | Java, Rust, Go | [mv64e-mtb-model](https://github.com/pcvolkmer/mv64e-mtb-model) (this library) | 0.6.5                |
 
 ## Usage notices
 
 JSON (de)serialization includes format conversion for patients birthdate and date of death as introduced in
-https://github.com/dnpm-dip/backend-core/commit/97c44aa8bbd6ba4ac81824c5178db23fd08f9068
+https://github.com/dnpm-dip/backend-core/commit/97c44aa8bbd6ba4ac81824c5178db23fd08f9068 and later changes for `dateOfDeath` in https://github.com/dnpm-dip/backend-core/commit/d3d61b3959ab772cfd51c85c7cef4d572c7a6862.
+
+| item | input | output |
+| --- | --- | --- |
+| `birthDate` | `"2025-03"` | `"2025-03"` |
+| `birthDate` | `"2025-03-21"` | `"2025-03"` |
+| `dateOfDeath` | `"2025-03"` | `"2025-03-01"` |
+| `dateOfDeath` | `"2025-03-21"` | `"2025-03-21"` |
 
 ### Java
 

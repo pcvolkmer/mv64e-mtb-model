@@ -372,3 +372,27 @@ func (ym *YearMonth) UnmarshalJSON(text []byte) error {
 	}
 	return nil
 }
+
+type YearMonthDay struct {
+	Value string
+}
+
+func (ymd YearMonthDay) MarshalJSON() ([]byte, error) {
+	newFormat := regexp.MustCompile("^\"\\d{4}-\\d{2}-\\d{2}\"$")
+	oldFormat := regexp.MustCompile("^\"\\d{4}-\\d{2}\"$")
+
+	if newFormat.MatchString(ymd.Value) {
+		return []byte(ymd.Value), nil
+	} else if oldFormat.MatchString(ymd.Value) {
+		return []byte(fmt.Sprintf("\"%s-01\"", ymd.Value[1:8])), nil
+	}
+
+	return nil, fmt.Errorf("must be a valid date format")
+}
+
+func (ymd *YearMonthDay) UnmarshalJSON(text []byte) error {
+	*ymd = YearMonthDay{
+		Value: string(text),
+	}
+	return nil
+}

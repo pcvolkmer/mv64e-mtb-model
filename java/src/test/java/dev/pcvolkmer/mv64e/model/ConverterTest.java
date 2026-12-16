@@ -53,6 +53,40 @@ class ConverterTest {
   }
 
   @Test
+  void shouldKeepPatientDateOfDeathFormatUsingYearMonthDay() throws IOException {
+    var resource = getClass().getClassLoader().getResource("mv64e-mtb-fake-patient.json");
+    var json = new String(resource.openStream().readAllBytes());
+    // Fake dateOfDeath to full format
+    json =
+        Pattern.compile("\"dateOfDeath\"\\s*:\\s*\"\\d{4}-\\d{2}(-\\d{2})?\"")
+            .matcher(json)
+            .replaceAll("\"dateOfDeath\":\"2025-03-19\"");
+
+    var mtb = Converter.fromJsonString(json);
+
+    var actual = Converter.toJsonString(mtb);
+    // Expect new format
+    assertThat(actual).contains("\"dateOfDeath\":\"2025-03-19\"");
+  }
+
+  @Test
+  void shouldChangePatientDateOfDeathFormatUsingYearMonthDay() throws IOException {
+    var resource = getClass().getClassLoader().getResource("mv64e-mtb-fake-patient.json");
+    var json = new String(resource.openStream().readAllBytes());
+    // Fake dateOfDeath to Year-Month format
+    json =
+        Pattern.compile("\"dateOfDeath\"\\s*:\\s*\"\\d{4}-\\d{2}(-\\d{2})?\"")
+            .matcher(json)
+            .replaceAll("\"dateOfDeath\":\"2025-03\"");
+
+    var mtb = Converter.fromJsonString(json);
+
+    var actual = Converter.toJsonString(mtb);
+    // Expect new format
+    assertThat(actual).contains("\"dateOfDeath\":\"2025-03-01\"");
+  }
+
+  @Test
   void shouldSerializeWithJsonNodeResearchConsentInserted() throws IOException {
     var mtbResource = getClass().getClassLoader().getResource("mv64e-mtb-fake-patient.json");
     var mtb = Converter.fromJsonString(new String(mtbResource.openStream().readAllBytes()));
