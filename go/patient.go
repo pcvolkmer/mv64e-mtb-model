@@ -10,7 +10,7 @@ var _ MappedNullable = &Patient{}
 
 // Patient struct for Patient
 type Patient struct {
-	DateOfDeath          YearMonthDay           `json:"dateOfDeath,omitempty"`
+	DateOfDeath          *YearMonthDay          `json:"dateOfDeath,omitempty"`
 	Age                  *Age                   `json:"age,omitempty"`
 	HealthInsurance      PatientHealthInsurance `json:"healthInsurance"`
 	Address              *PatientAddress        `json:"address,omitempty"`
@@ -51,7 +51,7 @@ func (o *Patient) GetDateOfDeath() YearMonthDay {
 		var ret YearMonthDay
 		return ret
 	}
-	return o.DateOfDeath
+	return *o.DateOfDeath
 }
 
 // GetDateOfDeathOk returns a tuple with the DateOfDeath field value if set, nil otherwise
@@ -60,7 +60,7 @@ func (o *Patient) GetDateOfDeathOk() (*YearMonthDay, bool) {
 	if o == nil || IsNil(o.DateOfDeath) {
 		return nil, false
 	}
-	return &o.DateOfDeath, true
+	return o.DateOfDeath, true
 }
 
 // HasDateOfDeath returns a boolean if a field has been set.
@@ -74,7 +74,7 @@ func (o *Patient) HasDateOfDeath() bool {
 
 // SetDateOfDeath gets a reference to the given string and assigns it to the DateOfDeath field.
 func (o *Patient) SetDateOfDeath(v YearMonthDay) {
-	o.DateOfDeath = v
+	o.DateOfDeath = &v
 }
 
 // GetAge returns the Age field value if set, zero value otherwise.

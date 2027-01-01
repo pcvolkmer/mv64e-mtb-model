@@ -87,6 +87,22 @@ class ConverterTest {
   }
 
   @Test
+  void shouldIgnoreNonexistingPatientDateOfDeath() throws IOException {
+    var resource = getClass().getClassLoader().getResource("mv64e-mtb-fake-patient.json");
+    var json = new String(resource.openStream().readAllBytes());
+    // Remove dateOfDeath
+    json =
+        Pattern.compile("\"dateOfDeath\"\\s*:\\s*\"\\d{4}-\\d{2}(-\\d{2})?\",")
+            .matcher(json)
+            .replaceAll("");
+
+    var mtb = Converter.fromJsonString(json);
+
+    var actual = Converter.toJsonString(mtb);
+    assertThat(actual).doesNotContain("\"dateOfDeath\"");
+  }
+
+  @Test
   void shouldSerializeWithJsonNodeResearchConsentInserted() throws IOException {
     var mtbResource = getClass().getClassLoader().getResource("mv64e-mtb-fake-patient.json");
     var mtb = Converter.fromJsonString(new String(mtbResource.openStream().readAllBytes()));

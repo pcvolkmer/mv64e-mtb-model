@@ -378,6 +378,10 @@ type YearMonthDay struct {
 }
 
 func (ymd YearMonthDay) MarshalJSON() ([]byte, error) {
+	if ymd.Value == "" {
+		return []byte("\"\""), nil
+	}
+
 	newFormat := regexp.MustCompile("^\"\\d{4}-\\d{2}-\\d{2}\"$")
 	oldFormat := regexp.MustCompile("^\"\\d{4}-\\d{2}\"$")
 

@@ -3,7 +3,6 @@ package mv64e_model
 import (
 	_ "embed"
 	"encoding/json"
-	"fmt"
 	"regexp"
 	"strings"
 	"testing"
@@ -95,6 +94,23 @@ func TestShouldChangePatientDateOfDeathFormatUsingYearMonthDay(t *testing.T) {
 	if err != nil || !strings.Contains(string(actual), `"dateOfDeath":"2025-03-01"`) {
 		t.Errorf("Date does not match. Timezone issues?")
 	}
+}
 
-	fmt.Println(err)
+func TestShouldIgnoreNonexistingPatientDateOfDeath(t *testing.T) {
+	re := regexp.MustCompile("\"dateOfDeath\":\"\\d{4}-\\d{2}(-\\d{2})?\",?")
+
+	alteredMtbData := re.ReplaceAll(fakeMtbData, []byte(""))
+
+	patientRecord := PatientRecord{}
+	_ = patientRecord.UnmarshalJSON(alteredMtbData)
+
+	if patientRecord.Patient.DateOfDeath != nil {
+		t.Errorf("Date of death should be nil")
+	}
+
+	actual, err := json.Marshal(patientRecord)
+
+	if err != nil || strings.Contains(string(actual), "dateOfDeath") {
+		t.Errorf("Error if missing date of death: %s", err)
+	}
 }

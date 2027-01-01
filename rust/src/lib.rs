@@ -208,4 +208,15 @@ mod tests {
         let actual = serde_json::to_string(&mtbfile).unwrap();
         assert!(actual.contains(r#""dateOfDeath":"2025-03-01""#));
     }
+
+    #[test]
+    fn should_ignore_nonexisting_patient_dateofdeath() {
+        let m = Regex::from_str(r#""dateOfDeath":\s?"\d{4}-\d{2}(-\d{2})?","#)
+            .unwrap()
+            .replace(MTB_JSON, r#""#);
+
+        let mtbfile = PatientRecord::from_str(&m).unwrap();
+        let actual = serde_json::to_string(&mtbfile).unwrap();
+        assert!(!actual.contains("dateOfDeath"));
+    }
 }
