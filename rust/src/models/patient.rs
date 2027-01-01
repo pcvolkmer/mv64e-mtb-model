@@ -1,12 +1,12 @@
 use crate::models;
-use crate::year_month_format::{serialize_option_year_month_format, serialize_year_month_format};
+use crate::year_month_format::{serialize_option_year_month_day_format, serialize_year_month_format};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Patient {
     #[serde(rename = "dateOfDeath", skip_serializing_if = "Option::is_none")]
-    #[serde(serialize_with = "serialize_option_year_month_format")]
+    #[serde(serialize_with = "serialize_option_year_month_day_format")]
     pub date_of_death: Option<String>,
     #[serde(rename = "age", skip_serializing_if = "Option::is_none")]
     pub age: Option<models::Age>,

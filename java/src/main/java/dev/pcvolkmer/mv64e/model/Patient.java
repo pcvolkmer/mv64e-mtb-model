@@ -52,7 +52,7 @@ public class Patient {
   }
 
   @JsonProperty(value = JSON_PROPERTY_DATE_OF_DEATH, required = false)
-  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM")
+  @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
   public @Nullable Date getDateOfDeath() {
     return dateOfDeath;
   }

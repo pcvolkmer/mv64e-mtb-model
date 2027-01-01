@@ -1,2 +1,6 @@
 [workspace]
+resolver = "3"
 members = ["rust"]
+
+[workspace.lints.rust]
+unused = "allow"

@@ -37,7 +37,7 @@ mod year_month_format {
         }
     }
 
-    pub(crate) fn serialize_option_year_month_format<S>(
+    pub(crate) fn serialize_option_year_month_day_format<S>(
         date: &Option<String>,
         serializer: S,
     ) -> Result<S::Ok, S::Error>
@@ -45,13 +45,13 @@ mod year_month_format {
         S: Serializer,
     {
         if let Some(s) = date {
-            let new_format = Regex::from_str(r"^\d{4}-\d{2}$").unwrap();
-            let old_format = Regex::from_str(r"^\d{4}-\d{2}-\d{2}$").unwrap();
+            let new_format = Regex::from_str(r"^\d{4}-\d{2}-\d{2}$").unwrap();
+            let old_format = Regex::from_str(r"^\d{4}-\d{2}$").unwrap();
 
             return if new_format.is_match(s) {
                 Option::<String>::serialize(&Some(s.into()), serializer)
             } else if old_format.is_match(s) {
-                Option::<String>::serialize(&Some(s.as_str()[0..7].into()), serializer)
+                Option::<String>::serialize(&Some(s.clone() + "-01"), serializer)
             } else {
                 Err(serde::ser::Error::custom("Must be a valid date format"))
             };
@@ -185,5 +185,38 @@ mod tests {
         let mtbfile = PatientRecord::from_str(&m).unwrap();
         let actual = serde_json::to_string(&mtbfile).unwrap();
         assert!(actual.contains(r#""birthDate":"2025-03""#));
+    }
+
+    #[test]
+    fn should_keep_patient_dateofdeath_format_using_year_month_day() {
+        let m = Regex::from_str(r#""dateOfDeath":\s?"\d{4}-\d{2}(-\d{2})?""#)
+            .unwrap()
+            .replace(MTB_JSON, r#""dateOfDeath": "2025-03-19""#);
+
+        let mtbfile = PatientRecord::from_str(&m).unwrap();
+        let actual = serde_json::to_string(&mtbfile).unwrap();
+        assert!(actual.contains(r#""dateOfDeath":"2025-03-19""#));
+    }
+
+    #[test]
+    fn should_convert_patient_dateofdeath_format_using_year_month_day() {
+        let m = Regex::from_str(r#""dateOfDeath":\s?"\d{4}-\d{2}(-\d{2})?""#)
+            .unwrap()
+            .replace(MTB_JSON, r#""dateOfDeath": "2025-03""#);
+
+        let mtbfile = PatientRecord::from_str(&m).unwrap();
+        let actual = serde_json::to_string(&mtbfile).unwrap();
+        assert!(actual.contains(r#""dateOfDeath":"2025-03-01""#));
+    }
+
+    #[test]
+    fn should_ignore_nonexisting_patient_dateofdeath() {
+        let m = Regex::from_str(r#""dateOfDeath":\s?"\d{4}-\d{2}(-\d{2})?","#)
+            .unwrap()
+            .replace(MTB_JSON, r#""#);
+
+        let mtbfile = PatientRecord::from_str(&m).unwrap();
+        let actual = serde_json::to_string(&mtbfile).unwrap();
+        assert!(!actual.contains("dateOfDeath"));
     }
 }
